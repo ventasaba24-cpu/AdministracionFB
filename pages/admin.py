@@ -1220,7 +1220,8 @@ def show():
                 df_todas_kpi = df_todas[mask_v].copy()
                 
             if not df_gastos.empty and "Fecha" in df_gastos.columns:
-                dt_g = pd.to_datetime(df_gastos["Fecha"], errors='coerce')
+                # obtener_gastos() entrega la fecha como dd-mm-YYYY HH:MM; se lee con formato fijo para no confundir día y mes
+                dt_g = pd.to_datetime(df_gastos["Fecha"], format="%d-%m-%Y %H:%M", errors='coerce')
                 mask_g = (dt_g.dt.year == target_year) & (dt_g.dt.month == target_month)
                 df_gastos_kpi = df_gastos[mask_g].copy()
 
@@ -2631,8 +2632,12 @@ def show():
             if vendedor_seleccionado != "Selecciona un vendedor...":
                 vendedor_info = vendedores_activos[vendedores_activos["email"] == vendedor_seleccionado].iloc[0]
                 vendedor_nombre = vendedor_info.get("nombre", vendedor_seleccionado)
-                vendedor_tipo = vendedor_info.get("tipo", "Crédito")
-                vendedor_comision = float(vendedor_info.get("comision", 10.0)) / 100.0
+                # Columnas reales de la tabla usuarios: tipo_vendedor y tasa_comision (ya en decimal, ej. 0.10)
+                vendedor_tipo = vendedor_info.get("tipo_vendedor", "Crédito")
+                if pd.isna(vendedor_tipo) or not str(vendedor_tipo).strip():
+                    vendedor_tipo = "Crédito"
+                _tasa_v = vendedor_info.get("tasa_comision", 0.10)
+                vendedor_comision = float(_tasa_v) if pd.notna(_tasa_v) else 0.10
                 
                 st.info(f"Modo Representante Activo: Estás registrando a nombre de **{vendedor_nombre}** ({vendedor_tipo}).")
                 
