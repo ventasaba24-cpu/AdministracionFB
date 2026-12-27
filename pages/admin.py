@@ -2348,6 +2348,7 @@ def show():
                         st.markdown("<hr style='margin: 8px 0px;'>", unsafe_allow_html=True)
                     
                     import datetime
+                    from database import get_mexico_time
                     saldo_max = float(info['Saldo_Pendiente'])
                     
                     with st.form(f"abono_form_{venta_buscada}"):
@@ -2366,7 +2367,7 @@ def show():
                         with col1:
                             metodo_pago = st.selectbox("Método de Pago", ["Efectivo", "Transferencia", "Tarjeta"], key=f"metodo_abono_{venta_buscada}")
                         with col2:
-                            fecha_pago = st.date_input("Fecha del Abono", datetime.datetime.now().date(), key=f"fecha_abono_{venta_buscada}")
+                            fecha_pago = st.date_input("Fecha del Abono", get_mexico_time().date(), key=f"fecha_abono_{venta_buscada}")
                             
                         if monto_abono > 0:
                             saldo_post = max(0.0, saldo_max - monto_abono)
@@ -2381,7 +2382,7 @@ def show():
                                 st.error(f"⚠️ El abono no puede superar el saldo pendiente (${saldo_max:,.2f}).")
                             else:
                                 # Ensamblamos la fecha ingresada con la hora actual
-                                fecha_dt = datetime.datetime.combine(fecha_pago, datetime.datetime.now().time())
+                                fecha_dt = datetime.datetime.combine(fecha_pago, get_mexico_time().time())
                                 exito, msj = db.registrar_abono(int(venta_buscada), monto_abono, metodo_pago, fecha_dt)
                                 if exito:
                                     st.success(f"✅ Abono de ${monto_abono:,.2f} registrado exitosamente para {info['Cliente']}.")
